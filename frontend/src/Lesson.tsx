@@ -37,8 +37,9 @@ export function Lesson({ progress, repository, token, setToken, verify, notice, 
     <section className="step-card" aria-label={steps[index][0]}><p>{steps[index][1]}</p>
       {index === 0 && <>
         <label>Реализация<select value={stack} onChange={event => setStack(event.target.value)}>{Object.keys(stacks).map(item => <option key={item}>{item}</option>)}</select></label>
-        {repository ? <a href={repository} target="_blank" rel="noreferrer">Скачать исходники на GitHub</a> :
-          <p className="warning">Ссылка на GitHub не настроена. Исходники в <code>demo-api</code></p>}
+        <a href={repository || 'https://github.com/m0ps3k/demo-api'} target="_blank" rel="noreferrer">
+          Скачать исходники на GitHub
+        </a>
         <pre>{stacks[stack]}</pre>
         <p><code>http://localhost:5088</code></p>
         <p>Возьмите токен из README Demo API</p>
