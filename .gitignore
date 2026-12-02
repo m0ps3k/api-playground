@@ -1,0 +1,89 @@
+# Local agent files
+.agents/
+/skills-lock.json
+/AGENTS.md
+/.codex/
+.claude/settings.local.json
+
+# Project planning, decisions, and tests
+/PLANS.md
+/TASKS.md
+/TODO.md
+/docs/adr/
+/tests/
+
+# Separate Demo API repository
+/demo-api/
+
+# Environment variables and local Compose overrides
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+!.env.*.example
+!.env.*.sample
+!.env.*.template
+compose.local.yml
+compose.local.yaml
+docker-compose.local.yml
+docker-compose.local.yaml
+
+# Node.js and TypeScript
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+playwright-report/
+test-results/
+
+# Local frontend and platform checks
+/frontend/.eslintcache
+/frontend/eslint.config.js
+/frontend/src/*.test.ts
+/platform/checks/
+
+# .NET and Visual Studio
+[Bb]in/
+[Oo]bj/
+[Tt]est[Rr]esults/
+.vs/
+*.user
+*.suo
+*.rsuser
+*.sln.docstates
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+build/
+*.egg-info/
+
+# Go
+*.exe
+*.test
+*.prof
+coverage.out
+
+# Coverage and logs
+/.runtime/
+coverage/
+*.log
+
+# Editors and operating systems
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini

@@ -1,0 +1,10 @@
+CREATE ROLE accounts LOGIN PASSWORD :'accounts';
+CREATE ROLE specifications LOGIN PASSWORD :'specifications';
+CREATE ROLE workspace LOGIN PASSWORD :'workspace';
+CREATE DATABASE accounts_db OWNER accounts;
+CREATE DATABASE specifications_db OWNER specifications;
+CREATE DATABASE workspace_db OWNER workspace;
+REVOKE CONNECT ON DATABASE accounts_db, specifications_db, workspace_db FROM PUBLIC;
+GRANT CONNECT ON DATABASE accounts_db TO accounts;
+GRANT CONNECT ON DATABASE specifications_db TO specifications;
+GRANT CONNECT ON DATABASE workspace_db TO workspace;

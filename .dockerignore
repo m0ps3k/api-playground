@@ -1,0 +1,9 @@
+**
+!platform
+!platform/**
+!frontend
+!frontend/**
+**/node_modules
+**/dist
+**/bin
+**/obj

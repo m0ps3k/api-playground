@@ -1,0 +1,82 @@
+x-api: &api
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8080/health"]
+    interval: 5s
+    timeout: 3s
+    retries: 20
+
+x-platform-env: &platform-env
+  Internal__Key: "${PLAYGROUND_INTERNAL_KEY:-dev-compose-internal-key-local-only}"
+  Jwt__PublicKeyPath: /keys/public/signing.pem
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./platform/postgres/init.sh:/docker-entrypoint-initdb.d/init.sh:ro
+      - ./platform/postgres/roles.sql.txt:/docker-entrypoint-initdb.d/roles.sql.txt:ro
+    healthcheck:
+      test: ["CMD-SHELL", "for db in accounts_db specifications_db workspace_db; do psql -h 127.0.0.1 -U postgres -d $$db -c 'SELECT 1' > /dev/null || exit 1; done"]
+      interval: 3s
+      timeout: 4s
+      retries: 20
+    environment:
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-local-postgres-password}"
+      PGPASSWORD: "${POSTGRES_PASSWORD:-local-postgres-password}"
+      ACCOUNTS_DB_PASSWORD: "${ACCOUNTS_DB_PASSWORD:-local-accounts-password}"
+      SPECIFICATIONS_DB_PASSWORD: "${SPECIFICATIONS_DB_PASSWORD:-local-specifications-password}"
+      WORKSPACE_DB_PASSWORD: "${WORKSPACE_DB_PASSWORD:-local-workspace-password}"
+  accounts:
+    <<: *api
+    build: {context: ., dockerfile: platform/Dockerfile, args: {SERVICE: Accounts}}
+    depends_on:
+      postgres: {condition: service_healthy}
+    environment:
+      <<: *platform-env
+      ConnectionStrings__Database: "Host=postgres;Database=accounts_db;Username=accounts;Password=${ACCOUNTS_DB_PASSWORD:-local-accounts-password}"
+      Jwt__PrivateKeyPath: /keys/private/signing.pem
+      PublicOrigin: "${PLAYGROUND_ORIGIN:-http://localhost:8080}"
+      SecureCookie: "${PLAYGROUND_SECURE_COOKIE:-false}"
+      DemoRepositoryUrl: "${DEMO_REPOSITORY_URL:-}"
+    volumes:
+      - jwt-private:/keys/private
+      - jwt-public:/keys/public
+  specifications:
+    <<: *api
+    build: {context: ., dockerfile: platform/Dockerfile, args: {SERVICE: Specifications}}
+    depends_on:
+      postgres: {condition: service_healthy}
+      accounts: {condition: service_healthy}
+    environment:
+      <<: *platform-env
+      ConnectionStrings__Database: "Host=postgres;Database=specifications_db;Username=specifications;Password=${SPECIFICATIONS_DB_PASSWORD:-local-specifications-password}"
+      Import__MaxBytes: "${OPENAPI_MAX_BYTES:-5242880}"
+      Import__MaxOperations: "${OPENAPI_MAX_OPERATIONS:-1000}"
+    volumes:
+      - jwt-public:/keys/public:ro
+  workspace:
+    <<: *api
+    build: {context: ., dockerfile: platform/Dockerfile, args: {SERVICE: Workspace}}
+    depends_on:
+      postgres: {condition: service_healthy}
+      accounts: {condition: service_healthy}
+    environment:
+      <<: *platform-env
+      ConnectionStrings__Database: "Host=postgres;Database=workspace_db;Username=workspace;Password=${WORKSPACE_DB_PASSWORD:-local-workspace-password}"
+    volumes:
+      - jwt-public:/keys/public:ro
+  frontend:
+    build: {context: ., dockerfile: frontend/Dockerfile}
+    depends_on:
+      accounts: {condition: service_healthy}
+      specifications: {condition: service_healthy}
+      workspace: {condition: service_healthy}
+    ports:
+      - "${PLAYGROUND_BIND:-127.0.0.1}:${PLAYGROUND_PORT:-8080}:8080"
+
+volumes:
+  postgres-data:
+  jwt-private:
+  jwt-public:
